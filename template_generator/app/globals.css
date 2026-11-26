@@ -1,9 +1,11 @@
+/* Define the shared application styles. */
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 :root {
   --background: #F4F9F9;
   --foreground: #171717;
+  --sidebar-offset: 17rem;
 }
 
 @theme inline {
@@ -52,6 +54,55 @@ img, svg, video, canvas {
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+.propkit-splash-logo {
+  animation: propkit-splash-pulse 1.4s ease-in-out infinite;
+}
+
+.propkit-splash-loader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 8px;
+}
+
+.propkit-splash-loader span {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #f26522;
+  animation: propkit-splash-dot 900ms ease-in-out infinite;
+}
+
+.propkit-splash-loader span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.propkit-splash-loader span:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@keyframes propkit-splash-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes propkit-splash-dot {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
 }
 
 /* ==========================================================================
@@ -119,9 +170,12 @@ img, svg, video, canvas {
   .btn-interactive,
   .tap-action,
   .card-interactive,
-  .icon-btn-interactive {
+  .icon-btn-interactive,
+  .propkit-splash-logo,
+  .propkit-splash-loader span {
     transition: none !important;
     transform: none !important;
+    animation: none !important;
   }
 }
 

@@ -1,135 +1,155 @@
 "use client";
 
-import React from "react";
-import { Home, PlusCircle, Briefcase, X, FileCode2 } from "lucide-react";
-import { ActiveView } from "../../types/propkit";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Home,
+  PlusCircle,
+  Briefcase,
+  FileCode2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
-export interface SidebarProps {
-  activeView: ActiveView;
-  onNavigate: (view: ActiveView) => void;
-  mobileOpen?: boolean;
-  onCloseMobile?: () => void;
-}
+const navItems = [
+  { href: "/dashboard", label: "Dashboard", icon: Home },
+  { href: "/new", label: "New Property", icon: PlusCircle },
+  { href: "/converter", label: "SVG to Code", icon: FileCode2 },
+  { href: "/history", label: "History", icon: Briefcase },
+];
 
-export function Sidebar({
-  activeView,
-  onNavigate,
-  mobileOpen = false,
-  onCloseMobile,
-}: SidebarProps) {
-  const navItems = [
-    {
-      id: "dashboard" as ActiveView,
-      label: "Dashboard",
-      icon: Home,
-    },
-    {
-      id: "new" as ActiveView,
-      label: "New Property",
-      icon: PlusCircle,
-    },
-    {
-      id: "converter" as ActiveView,
-      label: "SVG to Code",
-      icon: FileCode2,
-    },
-    {
-      id: "history" as ActiveView,
-      label: "History",
-      icon: Briefcase,
-    },
-  ];
+const EXPANDED_OFFSET = "17rem";
+const COLLAPSED_OFFSET = "7rem";
 
-  const renderNavContent = (isMobile = false) => (
-    <>
-      {/* Brand Header */}
-      <div className="px-6 pt-8 pb-10 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="text-3xl font-normal tracking-wide text-white select-none"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic" }}
-          >
-            PropKit
-          </span>
-        </div>
+export function Sidebar() {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
 
-        {/* Close button for mobile drawer */}
-        {isMobile && (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="min-w-[44px] min-h-[44px] p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 flex items-center justify-center touch-manipulation"
-            title="Close menu"
-            aria-label="Close navigation menu"
-          >
-            <X size={22} />
-          </button>
-        )}
-      </div>
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--sidebar-offset",
+      collapsed ? COLLAPSED_OFFSET : EXPANDED_OFFSET
+    );
+  }, [collapsed]);
 
-      {/* Navigation Links */}
-      <nav className="flex-1 px-4 space-y-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            activeView === item.id ||
-            (item.id === "new" && (activeView === "review" || activeView === "kit"));
-
-          return (
-            <button
-              key={item.id}
-              onClick={() => {
-                onNavigate(item.id);
-                if (isMobile && onCloseMobile) {
-                  onCloseMobile();
-                }
-              }}
-              className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold text-left cursor-pointer transition-transform duration-150 ease-out active:scale-[0.98] ${
-                isActive
-                  ? "bg-[#F26522] text-white shadow-md shadow-orange-950/20"
-                  : "text-slate-200/90 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Icon size={18} className="flex-shrink-0" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Sidebar Footer Info */}
-      <div className="p-5 border-t border-white/10 text-xs text-white/50">
-        <div className="font-semibold text-white/80">Built for Nigerian Realtors</div>
-        <div className="text-[11px] mt-0.5">1080×1350 High-Res Graphics</div>
-      </div>
-    </>
-  );
+  const isActive = (href: string) => {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <>
-      {/* Desktop Sidebar: Fixed to left edge */}
-      <aside className="hidden md:flex flex-col w-60 fixed inset-y-0 left-0 bg-[#1B494E] z-30 shadow-xl border-r border-teal-800/40">
-        {renderNavContent(false)}
-      </aside>
-
-      {/* Mobile Drawer Overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 md:hidden transition-opacity"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile Slide-in Drawer */}
+      {/* Desktop floating sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 w-72 sm:w-80 max-w-[85vw] bg-[#1B494E] z-50 md:hidden flex flex-col shadow-2xl transition-transform duration-200 ease-out ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`hidden md:flex flex-col 
+          
+           top-4 bottom-4 left-4 bg-[#1B494E] z-30 
+           shadow-2xl shadow-black/20 border border-teal-800/40 h-screen
+           transition-[width] duration-300 ease-in-out ${
+          collapsed ? "w-20" : "w-60"
         }`}
-        aria-label="Mobile Navigation"
       >
-        {renderNavContent(true)}
+        <div
+          className={`flex items-center pt-8 pb-10 ${
+            collapsed ? "justify-center px-0" : "justify-between px-6"
+          }`}
+        >
+          <div className={`flex items-center ${collapsed ? "" : "gap-3"}`}>
+            <Image
+              src="/propkit-logo.png"
+              alt="PropKit"
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain"
+            />
+            <span
+              className={`text-2xl font-semibold tracking-tight text-white ${
+                collapsed ? "hidden" : ""
+              }`}
+            >
+              PropKit
+            </span>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-3 space-y-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                aria-label={item.label}
+                title={collapsed ? item.label : undefined}
+                className={`w-full flex items-center rounded-xl text-sm font-semibold transition-colors ${
+                  collapsed ? "justify-center px-0 py-3.5" : "gap-3.5 px-4 py-3.5"
+                } ${
+                  active
+                    ? "bg-orange-500 text-white shadow-md shadow-orange-500/30"
+                    : "text-slate-200/90 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon size={18} className="shrink-0" />
+                <span className={collapsed ? "hidden" : "truncate"}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div
+          className={`border-t border-white/10 text-xs text-white/50 ${
+            collapsed ? "hidden" : "p-5"
+          }`}
+        >
+          <div className="font-semibold text-white/80">Built for Realtors</div>
+          <div className="text-[11px] mt-0.5">Automate your real estate marketing</div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed((current) => !current)}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className="m-3 flex items-center justify-center h-10 rounded-xl text-slate-200/90 hover:bg-white/10 hover:text-white transition-colors"
+        >
+          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+        </button>
       </aside>
+
+      {/* Mobile floating bottom bar */}
+      <nav className="md:hidden fixed inset-x-4 z-30 bottom-[max(1rem,env(safe-area-inset-bottom))] bg-[#1B494E] rounded-2xl shadow-2xl shadow-black/25 border border-teal-800/40">
+        <ul className="grid grid-cols-4 px-2 py-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center gap-1 py-2 rounded-xl text-[11px] font-semibold transition-colors ${
+                    active ? "text-orange-400" : "text-slate-300/70 hover:text-white"
+                  }`}
+                >
+                  <span
+                    className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
+                      active ? "bg-orange-500 text-white shadow-md shadow-orange-500/30" : ""
+                    }`}
+                  >
+                    <Icon size={20} />
+                  </span>
+                  <span className="truncate max-w-full px-1">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </>
   );
 }
